@@ -1,0 +1,14 @@
+{
+  "dataset_name": "legacy_dataset",
+  "timestamp": "2026-07-15T10:06:35.374289+00:00",
+  "total_rows": 4,
+  "is_valid": true,
+  "missing_text_count": 0,
+  "missing_label_count": 0,
+  "empty_text_count": 0,
+  "type_mismatches_count": 0,
+  "duplicate_count": 0,
+  "invalid_label_count": 0,
+  "duplicate_ratio": 0.0,
+  "errors": []
+}

@@ -1,0 +1,15 @@
+# Production gitignore
+.env
+*.sqlite
+*.sqlite3
+.venv/
+.pytest_cache/
+temp_uploads/*
+!temp_uploads/.gitkeep
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+Thumbs.db
+.DS_Store
