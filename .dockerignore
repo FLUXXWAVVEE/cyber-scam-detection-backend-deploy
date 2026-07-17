@@ -1,0 +1,34 @@
+# Exclude development environments and caches
+.venv/
+.git/
+.github/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Exclude editor and OS settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Exclude local SQLite databases and secrets
+*.sqlite
+*.sqlite3
+.env
+
+# Exclude logs
+*.log
+orig_startup.log
+dep_startup.log
+
+# Exclude test files
+tests/
+
+# Exclude local test assets and uploads (but keep folder structures)
+temp_uploads/*
+!temp_uploads/.gitkeep
+datasets/*
+!datasets/README.md
