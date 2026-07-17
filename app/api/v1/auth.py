@@ -19,6 +19,13 @@ from app.db.models.user import User
 router = APIRouter()
 logger = logging.getLogger("app.api.v1.auth")
 
+def get_cookie_params(request: Request) -> dict:
+    """Helper to dynamically configure samesite/secure cookie policies based on request scheme."""
+    is_secure = (request.url.scheme == "https") or (request.headers.get("x-forwarded-proto") == "https")
+    if is_secure:
+        return {"samesite": "none", "secure": True}
+    return {"samesite": "lax", "secure": False}
+
 def validate_csrf(request: Request) -> None:
     """Performs Origin/Referer verification for cookie-authenticated endpoints."""
     origin = request.headers.get("origin")
@@ -159,14 +166,13 @@ def login_user(
     access_token = create_access_token(str(user.id))
 
     # Set secure HttpOnly refresh cookie
-    samesite_val = "none" if settings.is_production else "lax"
-    secure_val = True if settings.is_production else False
+    cookie_params = get_cookie_params(request)
     response.set_cookie(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        samesite=samesite_val,
-        secure=secure_val,
+        samesite=cookie_params["samesite"],
+        secure=cookie_params["secure"],
         path="/api/v1/auth",  # Restrict path transmission
         max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
     )
@@ -247,14 +253,13 @@ def refresh_session(
     access_token = create_access_token(str(user.id))
 
     # Set replacement refresh cookie
-    samesite_val = "none" if settings.is_production else "lax"
-    secure_val = True if settings.is_production else False
+    cookie_params = get_cookie_params(request)
     response.set_cookie(
         key="refresh_token",
         value=new_refresh_token,
         httponly=True,
-        samesite=samesite_val,
-        secure=secure_val,
+        samesite=cookie_params["samesite"],
+        secure=cookie_params["secure"],
         path="/api/v1/auth",
         max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
     )
@@ -294,13 +299,12 @@ def logout_user(
         session_repo.revoke_session(refresh_hash)
 
     # Clear cookie
-    samesite_val = "none" if settings.is_production else "lax"
-    secure_val = True if settings.is_production else False
+    cookie_params = get_cookie_params(request)
     response.delete_cookie(
         key="refresh_token",
         path="/api/v1/auth",
-        samesite=samesite_val,
-        secure=secure_val
+        samesite=cookie_params["samesite"],
+        secure=cookie_params["secure"]
     )
     return {"status": "success"}
 
@@ -322,13 +326,12 @@ def logout_all_devices(
     session_repo.revoke_all_user_sessions(current_user.id)
     
     # Clear current cookie
-    samesite_val = "none" if settings.is_production else "lax"
-    secure_val = True if settings.is_production else False
+    cookie_params = get_cookie_params(request)
     response.delete_cookie(
         key="refresh_token",
         path="/api/v1/auth",
-        samesite=samesite_val,
-        secure=secure_val
+        samesite=cookie_params["samesite"],
+        secure=cookie_params["secure"]
     )
     return {"status": "success"}
 
