@@ -159,12 +159,14 @@ def login_user(
     access_token = create_access_token(str(user.id))
 
     # Set secure HttpOnly refresh cookie
+    samesite_val = "none" if settings.is_production else "lax"
+    secure_val = True if settings.is_production else False
     response.set_cookie(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        samesite="lax",
-        secure=settings.is_production,
+        samesite=samesite_val,
+        secure=secure_val,
         path="/api/v1/auth",  # Restrict path transmission
         max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
     )
@@ -245,12 +247,14 @@ def refresh_session(
     access_token = create_access_token(str(user.id))
 
     # Set replacement refresh cookie
+    samesite_val = "none" if settings.is_production else "lax"
+    secure_val = True if settings.is_production else False
     response.set_cookie(
         key="refresh_token",
         value=new_refresh_token,
         httponly=True,
-        samesite="lax",
-        secure=settings.is_production,
+        samesite=samesite_val,
+        secure=secure_val,
         path="/api/v1/auth",
         max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
     )
@@ -290,11 +294,13 @@ def logout_user(
         session_repo.revoke_session(refresh_hash)
 
     # Clear cookie
+    samesite_val = "none" if settings.is_production else "lax"
+    secure_val = True if settings.is_production else False
     response.delete_cookie(
         key="refresh_token",
         path="/api/v1/auth",
-        samesite="lax",
-        secure=settings.is_production
+        samesite=samesite_val,
+        secure=secure_val
     )
     return {"status": "success"}
 
@@ -316,11 +322,13 @@ def logout_all_devices(
     session_repo.revoke_all_user_sessions(current_user.id)
     
     # Clear current cookie
+    samesite_val = "none" if settings.is_production else "lax"
+    secure_val = True if settings.is_production else False
     response.delete_cookie(
         key="refresh_token",
         path="/api/v1/auth",
-        samesite="lax",
-        secure=settings.is_production
+        samesite=samesite_val,
+        secure=secure_val
     )
     return {"status": "success"}
 
